@@ -1,0 +1,31 @@
+GALA DE LAS FRASES MÍTICAS 2026
+
+Para verla: doble clic en index.html.
+
+--- QUE LOS VOTOS DE TODOS LLEGUEN A TI (una sola vez, unos 5 minutos) ---
+Sin esto, cada voto se queda en el navegador de quien vota.
+
+1. Crea una hoja de cálculo vacía en Google Sheets.
+2. En la hoja: Extensiones > Apps Script. Borra lo que haya, pega el contenido
+   de google-sheets.gs y guarda.
+3. Implementar > Nueva implementación > tipo "Aplicación web".
+      Ejecutar como: Yo
+      Quién tiene acceso: Cualquier usuario
+   Google te pedirá que autorices el script (es tuyo y escribe en tu hoja).
+4. Copia la URL que termina en /exec y pégala en config.js, entre las comillas.
+5. Vota tú una vez y mira que aparezca la fila en la pestaña "Votos".
+   La pestaña "Recuento" se hace sola.
+
+--- QUE LOS DEMÁS PUEDAN ENTRAR ---
+Sube esta carpeta a un alojamiento gratuito de páginas estáticas, por ejemplo
+Netlify Drop (arrastrar la carpeta) o GitHub Pages. Quien tenga el enlace podrá
+leer las frases, así que pásalo solo por el server.
+No subas los .txt con las frases originales: la página no los usa.
+
+--- CAMBIAR COSAS ---
+Frases y categorías: frases.js (arriba explica el formato).
+Quitar una nominada: borra su clave de la lista de esa categoría.
+Cuántas frases se pueden votar en una categoría: el número de "max", en frases.js.
+Iconos de Discord: mete las imágenes en Personas y pon el nombre del archivo
+en ICONOS, dentro de frases.js.
+Ver los votos hechos en este navegador: abre index.html#votos
