@@ -22,6 +22,13 @@ Netlify Drop (arrastrar la carpeta) o GitHub Pages. Quien tenga el enlace podrá
 leer las frases, así que pásalo solo por el server.
 No subas los .txt con las frases originales: la página no los usa.
 
+--- LA GALA ---
+Está en el enlace "Gala" de la página (o añadiendo #gala a la dirección).
+Pide un nombre y una contraseña. Se avanza con el botón o con la flecha derecha,
+y se retrocede con la izquierda.
+Los resultados van cifrados en gala-datos.js: sin la contraseña no se pueden leer.
+No escribas la contraseña en ningún archivo de esta carpeta ni subas el Excel.
+
 --- CAMBIAR COSAS ---
 Frases y categorías: frases.js (arriba explica el formato).
 Quitar una nominada: borra su clave de la lista de esa categoría.

@@ -190,7 +190,7 @@ const FRASES = {
    del archivo:  Pome: "pome.png",   Mientras no haya, sale la inicial. */
 const ICONOS = {
   Pome: "Pome.png", Pecho: "Pecho.jpg", Minni: "Minni.jpg", Dani: "Dani.jpg", Reina: "Reina.png", /* Reina y Hada son la misma persona */ Hada: "Reina.png", Lusi: "Lusi.jpg",
-  Triade: "Triade.jpg", Markus: "", Giulia: "", Robe: "Robe.png", Ainoa: "", Tilo: "", Alduh: "Alduh.jpg",
+  Triade: "Triade.jpg", Markus: "Markus-icono.jpg", Giulia: "", Robe: "Robe.png", Ainoa: "", Tilo: "", Alduh: "Alduh.jpg",
   "Darío": "", Owl: "", Erica: "", Paola: "Minni.jpg", /* Paola y Minni son la misma persona */ Suyi: "", Marlon: "", Daria: "",
 };
 

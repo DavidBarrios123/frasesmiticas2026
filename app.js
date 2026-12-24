@@ -81,24 +81,33 @@
 
   const papeleta = (c, v, dentro, busca = "") =>
     `<label class="papeleta"${busca ? ` data-busca="${esc(busca)}"` : ""}><input type="${tope(c) > 1 ? "checkbox" : "radio"}" name="voto" value="${esc(v)}"${marcadas(c.id).includes(v) ? " checked" : ""}>${dentro}<span class="sello" aria-hidden="true">${elige() ? "Se queda" : "Votado"}</span></label>`;
+  const dentroFrase = (c, r) => {
+    const [k, x] = r.split(":");
+    return (c.id === "inventada" ? `<p class="palabra">${esc(x)}</p>` : "") + cuerpo(FRASES[k], c.id === "respuesta" ? +x : -1);
+  };
   const papeletaFrase = (c, r) => {
-    const [k, x] = r.split(":"), f = FRASES[k];
-    const h = (c.id === "inventada" ? `<p class="palabra">${esc(x)}</p>` : "") + cuerpo(f, c.id === "respuesta" ? +x : -1);
-    return papeleta(c, k, h, c.todas ? clave([f.c, ...lineas(f).flat(), f.n].join(" ")) : "");
+    const k = r.split(":")[0], f = FRASES[k];
+    return papeleta(c, k, dentroFrase(c, r), c.todas ? clave([f.c, ...lineas(f).flat(), f.n].join(" ")) : "");
   };
   const nombres = p => p.nombres || [p.n];
   const cuenta = p => TODAS_2026.filter(k => lineas(FRASES[k]).some(l => (l[0] || "").split(/, | y /).some(q => nombres(p).includes(q)))).length;
 
+  const dentroPersona = p => `<div class="persona">${cara(nombres(p)[0])}<div><h3>${esc(p.n)}</h3>Sale en ${cuenta(p)} frases</div></div>` + p.f.map(k => `<p class="estrella">"${esc(FRASES[k].l.find(l => nombres(p).includes(l[0]))[1])}"</p>`).join("");
+
   const besugo = `<svg class="besugo" viewBox="0 0 240 340" aria-hidden="true"><use href="#besugo"/></svg>`;
   const fondo = v => document.documentElement.style.setProperty("--fondo", `var(${v})`);
+
+  const descripcion = c => esc(c.d).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const jurado = c => `<div class="jurado"><output${c.id === "cine" ? ' class="cine"' : ""}>${c.id === "cine" ? '<img src="ImagenesFrasesMiticas/cine-rumano.jpg" alt="Un señor en un sillón con las manos en alto y el texto: Cine Rumano">' : esc(SALUDOS[c.id] || "Elige una.")}</output>${besugo}</div>`;
+  const papelillos = () => Array.from({ length: 36 }, (_, i) => `<i class="papelillo" style="left:${(i * 37) % 100}%;background:${COLORES[i % 6]};animation-delay:${(i % 9) * .13}s"></i>`).join("");
 
   /* ---- Vistas ---- */
   const programa = () => {
     const b = (i, t, m, act) => `<li><button type="button" data-ir="${i}"${act ? ' aria-current="true"' : ""}><span>${m ? "✓" : ""}</span>${esc(t)}${m ? '<span class="oculto">, votada</span>' : ""}</button></li>`;
     return `<nav class="programa" aria-label="Categorías"><p>${elige() ? "Eligiendo frases como" : "Vota"} <b>${esc(e.nombre)}</b></p><ol>${CATEGORIAS.map((c, i) => b(i, c.t, e.votos[c.id], vista === "votar" && i === e.paso)).join("")}</ol>
-      <ul class="aparte">${b("repaso", (elige() ? "Ver mi selección" : "Repasar y enviar"), 0, vista === "repaso")}</ul></nav>`;
+      <ul class="aparte">${b("repaso", (elige() ? "Ver mi selección" : "Repasar y enviar"), 0, vista === "repaso")}<li><a href="#gala"><span></span>Gala</a></li></ul></nav>`;
   };
-  const salto = () => `<select class="salto" aria-label="Ir a otra categoría">${CATEGORIAS.map((c, i) => `<option value="${i}"${vista === "votar" && i === e.paso ? " selected" : ""}>${e.votos[c.id] ? "✓ " : ""}${esc(c.t)}</option>`).join("")}<option value="repaso"${vista === "repaso" ? " selected" : ""}>${elige() ? "Ver mi selección" : "Repasar y enviar"}</option></select>`;
+  const salto = () => `<select class="salto" aria-label="Ir a otra categoría">${CATEGORIAS.map((c, i) => `<option value="${i}"${vista === "votar" && i === e.paso ? " selected" : ""}>${e.votos[c.id] ? "✓ " : ""}${esc(c.t)}</option>`).join("")}<option value="repaso"${vista === "repaso" ? " selected" : ""}>${elige() ? "Ver mi selección" : "Repasar y enviar"}</option><option value="gala">Gala</option></select>`;
   const mesa = (dentro, barra = "") => `<div class="mesa">${programa()}<main class="sala">${salto()}${dentro}</main></div>${barra ? `<div class="barra">${barra}</div>` : ""}`;
 
   const vistas = {
@@ -106,12 +115,12 @@
       fondo("--amarillo");
       return `<main class="cartel"><div><h1 tabindex="-1"><span class="chico">Gala de las</span><span>Frases</span><span>Míticas</span><span>2026</span></h1>
         <p class="lema">Trece premios, cero dignidad y un besugo de jurado.</p>
-        <form class="entrada"><label for="nombre">¿Quién vota?</label><div><input id="nombre" name="nombre" maxlength="40" autocomplete="nickname" required placeholder="Tu nombre" value="${esc(e.nombre)}"><button class="boton">Entrar a votar</button></div><p class="error" role="alert"></p></form></div>${besugo}</main>`;
+        <form class="entrada"><label for="nombre">¿Quién vota?</label><div><input id="nombre" name="nombre" maxlength="40" autocomplete="nickname" required placeholder="Tu nombre" value="${esc(e.nombre)}"><button class="boton">Entrar a votar</button></div><p class="error" role="alert"></p></form><a class="enlace" href="#gala">Ir a la Gala</a></div>${besugo}</main>`;
     },
     votar() {
       const c = CATEGORIAS[e.paso]; fondo(FONDOS[e.paso % 4]);
       let h;
-      if (c.personas) h = `<div class="papeletas">${c.personas.map(p => papeleta(c, p.n, `<div class="persona">${cara(nombres(p)[0])}<div><h3>${esc(p.n)}</h3>Sale en ${cuenta(p)} frases</div></div>` + p.f.map(k => `<p class="estrella">"${esc(FRASES[k].l.find(l => nombres(p).includes(l[0]))[1])}"</p>`).join(""))).join("")}</div>`;
+      if (c.personas) h = `<div class="papeletas">${c.personas.map(p => papeleta(c, p.n, dentroPersona(p))).join("")}</div>`;
       else {
         const grupo = l => `<div class="papeletas">${l.map(r => papeletaFrase(c, r)).join("")}</div>`;
         if (c.otrosAnios) {
@@ -119,7 +128,7 @@
           h = anios.map(a => `<h2 class="grupo">${esc(a)}</h2>` + grupo(c.f.filter(k => FRASES[k].y === a))).join("");
         } else h = (c.todas ? `<div class="buscar"><label for="busca">Buscar entre las ${c.f.length}</label><input id="busca" type="search" placeholder="Una palabra o una persona"><span role="status"></span></div>` : "") + grupo(c.f);
       }
-      return mesa(`<header class="cabecera"><div><h1 tabindex="-1">${esc(c.t)}</h1><p>${esc(c.d).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")}</p>${elige() ? '<p><b>Marca todas las que se quedan. Las demás se quitarán de esta categoría.</b></p>' : c.max > 1 ? `<p><b>Puedes votar hasta ${c.max} frases distintas.</b></p>` : ""}</div><div class="jurado"><output${c.id === "cine" ? ' class="cine"' : ""}>${c.id === "cine" ? '<img src="ImagenesFrasesMiticas/cine-rumano.jpg" alt="Un señor en un sillón con las manos en alto y el texto: Cine Rumano">' : esc(SALUDOS[c.id] || "Elige una.")}</output>${besugo}</div></header><fieldset><legend class="oculto">${esc(c.t)}</legend>${h}</fieldset>`,
+      return mesa(`<header class="cabecera"><div><h1 tabindex="-1">${esc(c.t)}</h1><p>${descripcion(c)}</p>${elige() ? '<p><b>Marca todas las que se quedan. Las demás se quitarán de esta categoría.</b></p>' : c.max > 1 ? `<p><b>Puedes votar hasta ${c.max} frases distintas.</b></p>` : ""}</div>${jurado(c)}</header><fieldset><legend class="oculto">${esc(c.t)}</legend>${h}</fieldset>`,
         `<button type="button" class="boton flojo" data-ir="${e.paso - 1}"${e.paso ? "" : ' style="visibility:hidden"'}>Anterior</button><b class="tope" role="status"></b><button type="button" class="boton" id="sigue" data-ir="${e.paso + 1}">${textoSigue()}</button>`);
     },
     repaso() {
@@ -137,7 +146,7 @@
       fondo("--rosa");
       return `<main class="fin">${besugo}<div><h1 tabindex="-1">Votado, ${esc(e.nombre)}</h1><p>${URL_VOTOS ? "Tus votos ya están en la urna. Si cambias de opinión, vuelve a votar con el mismo nombre y se sustituyen." : "Tus votos están guardados en este navegador. Si te lo ha pedido quien organiza, descárgalos y pásale el archivo."}</p>
         <div class="acciones">${URL_VOTOS ? "" : '<button type="button" class="boton" data-bajar>Descargar mis votos</button>'}<button type="button" class="boton flojo" data-ir="repaso">Cambiar mis votos</button><button type="button" class="boton flojo" data-salir>Que vote otra persona</button></div></div>
-        ${Array.from({ length: 36 }, (_, i) => `<i class="papelillo" style="left:${(i * 37) % 100}%;background:${COLORES[i % 6]};animation-delay:${(i % 9) * .13}s"></i>`).join("")}</main>`;
+        ${papelillos()}</main>`;
     },
     /* Página del organizador: index.html#votos */
     recuento() {
@@ -156,6 +165,7 @@
     if (foco) { scrollTo(0, 0); if (vista !== "inicio") $("h1", app)?.focus({ preventScroll: true }); }
   }
   function ir(d) {
+    if (d === "gala") { location.hash = "#gala"; return; }
     if (d === "repaso") vista = d;
     else { const i = +d; if (i >= CATEGORIAS.length) vista = "repaso"; else { vista = "votar"; e.paso = Math.max(0, i); } }
     recuerda(); pinta();
@@ -188,6 +198,7 @@
 
   /* ---- Eventos ---- */
   document.addEventListener("submit", ev => {
+    if (vista === "gala") return;
     ev.preventDefault(); const n = $("#nombre").value.trim();
     if (!n) { $(".error").textContent = "Escribe tu nombre para entrar."; return; }
     const antes = lee("gala-votos", {})[clave(n)];
@@ -233,8 +244,12 @@
     $(".buscar span").textContent = q ? (n ? `${n} ${n === 1 ? "frase" : "frases"}` : "Nada. Prueba con otra palabra.") : "";
   });
   addEventListener("hashchange", ruta);
-  function ruta() { vista = location.hash === "#votos" ? "recuento" : e.nombre ? "votar" : "inicio"; pinta(); }
+  function ruta() {
+    if (location.hash === "#gala") { vista = "gala"; return Gala.abre(); }
+    vista = location.hash === "#votos" ? "recuento" : e.nombre ? "votar" : "inicio"; pinta();
+  }
 
+  const Gala = window.creaGala({ $, app, esc, clave, fondo, FONDOS, besugo, jurado, descripcion, papelillos, dentroFrase, dentroPersona });
   limpia();
   e.paso = Math.min(e.paso, CATEGORIAS.length - 1);
   ruta();
